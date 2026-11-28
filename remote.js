@@ -12,8 +12,8 @@
   const save = (a) => { mem = a; try { root.localStorage.setItem(STORE, JSON.stringify(a)); } catch (e) { /* storage blocked: keep in memory for this page load */ } };
   let lastGood = 0;
   const Keys = {
-    // a key looks like AIza... (39 chars); accept anything plausible and let Google be the judge
-    valid: (k) => /^[A-Za-z0-9_\-]{20,128}$/.test(String(k || '').trim()),
+    // keys look like AIza... (older) or AQ.Ab... (newer, contains a dot); accept anything plausible and let Google be the judge
+    valid: (k) => /^[A-Za-z0-9_.\-]{20,160}$/.test(String(k || '').trim()),
     list() { const now = Date.now(); return load().map((k, i) => ({ id: i, hint: '…' + k.key.slice(-4), status: k.until && k.until > now ? (k.why || 'cooling down') : 'ready', until: k.until && k.until > now ? k.until : 0 })); },
     add(raw) { const out = { added: 0, duplicate: 0, invalid: 0 }; const a = load(); for (const t of String(raw || '').split(/[\s,;]+/).filter(Boolean)) { if (!Keys.valid(t)) out.invalid++; else if (a.some((k) => k.key === t)) out.duplicate++; else { a.push({ key: t }); out.added++; } } save(a); return out; },
     remove(i) { const a = load(); a.splice(i, 1); save(a); }, clear() { save([]); },
